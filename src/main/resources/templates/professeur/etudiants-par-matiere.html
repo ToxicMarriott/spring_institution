@@ -1,0 +1,83 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <title>Etudiants par Matiere</title>
+    <link rel="stylesheet" th:href="@{/css/style.css}">
+</head>
+<body>
+<nav class="navbar">
+    <a class="navbar-brand" href="/professeur/dashboard">&#127979; Espace Professeur</a>
+    <div class="navbar-links">
+        <a href="/professeur/dashboard">Dashboard</a>
+        <a href="/professeur/matieres">Mes Matieres</a>
+        <form th:action="@{/logout}" method="post" style="margin:0">
+            <button type="submit" class="btn btn-secondary btn-sm">Deconnexion</button>
+        </form>
+    </div>
+</nav>
+<div class="main-container">
+    <div class="page-header">
+        <div class="page-title">
+            Etudiants - <span th:text="${matiere.nom}"></span>
+            <small>Liste des etudiants ayant des notes dans cette matiere</small>
+        </div>
+        <div style="display:flex;gap:0.5rem">
+            <a th:href="@{/professeur/matieres/{id}/notes(id=${matiere.id})}"
+               class="btn btn-primary">Gerer les notes</a>
+            <a href="/professeur/matieres" class="btn btn-secondary">Retour</a>
+        </div>
+    </div>
+
+    <!-- Info matiere -->
+    <div class="card">
+        <div class="card-header">
+            Matiere : <span th:text="${matiere.nom}"></span>
+            <span class="badge" style="background:rgba(255,255,255,0.2);color:white"
+                  th:text="'Coeff. ' + ${matiere.coefficient}"></span>
+        </div>
+        <div class="card-body">
+            <p th:text="${matiere.description}" style="color:#666;margin-bottom:1rem"></p>
+            <div class="table-container">
+                <table>
+                    <thead>
+                        <tr>
+                            <th>#</th>
+                            <th>Nom Complet</th>
+                            <th>Matricule</th>
+                            <th>Classe</th>
+                            <th>Email</th>
+                            <th>Actions</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <tr th:each="e, stat : ${etudiants}">
+                            <td th:text="${stat.count}"></td>
+                            <td><strong th:text="${e.prenom + ' ' + e.nom}"></strong></td>
+                            <td><span class="badge badge-primary" th:text="${e.matricule}"></span></td>
+                            <td th:text="${e.classe}"></td>
+                            <td th:text="${e.email}"></td>
+                            <td>
+                                <!-- Lien vers les notes de cet etudiant dans cette matiere -->
+                                <a th:href="@{/professeur/matieres/{mid}/notes(mid=${matiere.id})}"
+                                   class="btn btn-primary btn-sm">Voir notes</a>
+                            </td>
+                        </tr>
+                        <tr th:if="${#lists.isEmpty(etudiants)}">
+                            <td colspan="6" style="text-align:center;color:#aaa;padding:2rem">
+                                Aucun etudiant n'a encore de notes dans cette matiere.
+                                <br>
+                                <a th:href="@{/professeur/matieres/{id}/notes(id=${matiere.id})}"
+                                   class="btn btn-primary" style="margin-top:1rem">
+                                    Ajouter des notes
+                                </a>
+                            </td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+</div>
+</body>
+</html>

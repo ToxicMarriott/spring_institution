@@ -1,0 +1,101 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <title>Modifier la Note</title>
+    <link rel="stylesheet" th:href="@{/css/style.css}">
+</head>
+<body>
+<nav class="navbar">
+    <a class="navbar-brand" href="/professeur/dashboard">&#127979; Espace Professeur</a>
+    <div class="navbar-links">
+        <a href="/professeur/dashboard">Dashboard</a>
+        <a href="/professeur/matieres">Mes Matieres</a>
+        <form th:action="@{/logout}" method="post" style="margin:0">
+            <button type="submit" class="btn btn-secondary btn-sm">Deconnexion</button>
+        </form>
+    </div>
+</nav>
+<div class="main-container">
+    <div class="page-header">
+        <div class="page-title">
+            Modifier la Note
+            <small>
+                Etudiant : <span th:text="${note.etudiantNom}"></span>
+                - Matiere : <span th:text="${note.matiereNom}"></span>
+            </small>
+        </div>
+        <!-- Bouton retour dynamique vers la liste des notes de la matiere -->
+        <a th:href="@{/professeur/matieres/{id}/notes(id=${note.matiereId})}"
+           class="btn btn-secondary">Retour</a>
+    </div>
+
+    <div class="card" style="max-width:600px">
+        <div class="card-header">Modification de note</div>
+        <div class="card-body">
+            <form th:action="@{/professeur/notes/modifier/{id}(id=${note.id})}"
+                  th:object="${note}"
+                  method="post">
+
+                <!-- Champs hidden pour conserver les IDs -->
+                <input type="hidden" th:field="*{etudiantId}">
+                <input type="hidden" th:field="*{matiereId}">
+
+                <div class="form-grid">
+                    <!-- Info lecture seule sur l'etudiant et la matiere -->
+                    <div class="form-group">
+                        <label>Etudiant</label>
+                        <input type="text" th:value="${note.etudiantNom}" readonly
+                               style="background:#f5f5f5;cursor:not-allowed">
+                    </div>
+                    <div class="form-group">
+                        <label>Matiere</label>
+                        <input type="text" th:value="${note.matiereNom}" readonly
+                               style="background:#f5f5f5;cursor:not-allowed">
+                    </div>
+
+                    <!-- Type d'evaluation modifiable -->
+                    <div class="form-group">
+                        <label>Type d'evaluation *</label>
+                        <select th:field="*{typeEvaluation}" required>
+                            <option th:each="type : ${typesEvaluation}"
+                                    th:value="${type}"
+                                    th:text="${type}">
+                            </option>
+                        </select>
+                    </div>
+
+                    <!-- Valeur modifiable -->
+                    <div class="form-group">
+                        <label>Note * (0 a 20)</label>
+                        <input type="number" th:field="*{valeur}"
+                               min="0" max="20" step="0.5" required>
+                        <span class="error-msg" th:if="${#fields.hasErrors('valeur')}"
+                              th:errors="*{valeur}"></span>
+                    </div>
+
+                    <!-- Date modifiable -->
+                    <div class="form-group">
+                        <label>Date d'evaluation</label>
+                        <input type="date" th:field="*{dateEvaluation}">
+                    </div>
+
+                    <!-- Commentaire modifiable -->
+                    <div class="form-group" style="grid-column: 1 / -1">
+                        <label>Commentaire</label>
+                        <input type="text" th:field="*{commentaire}"
+                               placeholder="Commentaire sur la note...">
+                    </div>
+                </div>
+
+                <div class="form-actions">
+                    <button type="submit" class="btn btn-warning">Enregistrer la modification</button>
+                    <a th:href="@{/professeur/matieres/{id}/notes(id=${note.matiereId})}"
+                       class="btn btn-secondary">Annuler</a>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>
+</body>
+</html>

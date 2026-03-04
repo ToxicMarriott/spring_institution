@@ -1,0 +1,161 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <title>Gestion des Notes</title>
+    <link rel="stylesheet" th:href="@{/css/style.css}">
+</head>
+<body>
+<nav class="navbar">
+    <a class="navbar-brand" href="/professeur/dashboard">&#127979; Espace Professeur</a>
+    <div class="navbar-links">
+        <a href="/professeur/dashboard">Dashboard</a>
+        <a href="/professeur/matieres">Mes Matieres</a>
+        <form th:action="@{/logout}" method="post" style="margin:0">
+            <button type="submit" class="btn btn-secondary btn-sm">Deconnexion</button>
+        </form>
+    </div>
+</nav>
+<div class="main-container">
+    <div th:if="${successMsg}" class="alert alert-success" th:text="${successMsg}"></div>
+    <div th:if="${errorMsg}" class="alert alert-danger" th:text="${errorMsg}"></div>
+
+    <div class="page-header">
+        <div class="page-title">
+            Notes - <span th:text="${matiere.nom}"></span>
+            <small>Gerer les notes des etudiants</small>
+        </div>
+        <a href="/professeur/matieres" class="btn btn-secondary">Retour</a>
+    </div>
+
+    <!-- FORMULAIRE D'AJOUT DE NOTE -->
+    <div class="card">
+        <div class="card-header">Ajouter une nouvelle note</div>
+        <div class="card-body">
+            <!--
+                Action : POST vers /professeur/matieres/{id}/notes/ajouter
+                L'ID de la matiere est dans l'URL, l'ID de l'etudiant dans le formulaire
+            -->
+            <form th:action="@{/professeur/matieres/{id}/notes/ajouter(id=${matiere.id})}"
+                  th:object="${nouvelleNote}"
+                  method="post">
+
+                <div class="form-grid">
+                    <!-- Selection de l'etudiant -->
+                    <div class="form-group">
+                        <label>Etudiant *</label>
+                        <select th:field="*{etudiantId}" required>
+                            <option value="">-- Choisir un etudiant --</option>
+                            <option th:each="e : ${etudiants}"
+                                    th:value="${e.id}"
+                                    th:text="${e.prenom + ' ' + e.nom + ' (' + e.matricule + ')'}">
+                            </option>
+                        </select>
+                    </div>
+
+                    <!-- Type d'evaluation -->
+                    <div class="form-group">
+                        <label>Type d'evaluation *</label>
+                        <select th:field="*{typeEvaluation}" required>
+                            <option value="">-- Choisir le type --</option>
+                            <option th:each="type : ${typesEvaluation}"
+                                    th:value="${type}"
+                                    th:text="${type}">
+                            </option>
+                        </select>
+                    </div>
+
+                    <!-- Valeur de la note (0 a 20) -->
+                    <div class="form-group">
+                        <label>Note * (0 a 20)</label>
+                        <input type="number" th:field="*{valeur}"
+                               min="0" max="20" step="0.5"
+                               placeholder="Ex: 14.5" required>
+                        <span class="error-msg" th:if="${#fields.hasErrors('valeur')}"
+                              th:errors="*{valeur}"></span>
+                    </div>
+
+                    <!-- Date de l'evaluation -->
+                    <div class="form-group">
+                        <label>Date d'evaluation</label>
+                        <input type="date" th:field="*{dateEvaluation}">
+                    </div>
+
+                    <!-- Commentaire optionnel -->
+                    <div class="form-group" style="grid-column: 1 / -1">
+                        <label>Commentaire (facultatif)</label>
+                        <input type="text" th:field="*{commentaire}"
+                               placeholder="Ex: Bon travail, Peut mieux faire...">
+                    </div>
+                </div>
+
+                <div class="form-actions">
+                    <button type="submit" class="btn btn-success">Ajouter la Note</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- LISTE DES NOTES EXISTANTES -->
+    <div class="card">
+        <div class="card-header">
+            Notes enregistrees
+            <div style="display:flex;gap:8px">
+                <span class="badge" style="background:rgba(255,255,255,0.2);color:white"
+                      th:text="${#lists.size(notes)} + ' note(s)'"></span>
+                <a th:href="@{/professeur/matieres/{id}/moyennes(id=${matiere.id})}"
+                   class="btn btn-sm" style="background:rgba(255,255,255,0.2);color:white">
+                    Voir Moyennes
+                </a>
+            </div>
+        </div>
+        <div class="card-body">
+            <div class="table-container">
+                <table>
+                    <thead>
+                        <tr>
+                            <th>Etudiant</th>
+                            <th>Type</th>
+                            <th>Note</th>
+                            <th>Date</th>
+                            <th>Commentaire</th>
+                            <th>Actions</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <tr th:each="n : ${notes}">
+                            <td><strong th:text="${n.etudiantNom}"></strong></td>
+                            <td><span class="badge badge-info" th:text="${n.typeEvaluation}"></span></td>
+                            <!-- Coloration de la note selon sa valeur -->
+                            <td>
+                                <span class="badge"
+                                      th:classappend="${n.valeur >= 14 ? 'badge-success' :
+                                                       (n.valeur >= 10 ? 'badge-warning' : 'badge-danger')}"
+                                      th:text="${n.valeur} + ' /20'"></span>
+                            </td>
+                            <td th:text="${n.dateEvaluation}"></td>
+                            <td th:text="${n.commentaire != null ? n.commentaire : '-'}"
+                                style="font-style:italic;color:#888"></td>
+                            <td style="display:flex;gap:6px">
+                                <a th:href="@{/professeur/notes/modifier/{id}(id=${n.id})}"
+                                   class="btn btn-warning btn-sm">Modifier</a>
+                                <form th:action="@{/professeur/notes/supprimer/{id}(id=${n.id})}"
+                                      method="post" style="margin:0"
+                                      onsubmit="return confirm('Supprimer cette note ?')">
+                                    <button type="submit" class="btn btn-danger btn-sm">Supprimer</button>
+                                </form>
+                            </td>
+                        </tr>
+                        <tr th:if="${#lists.isEmpty(notes)}">
+                            <td colspan="6" style="text-align:center;color:#aaa;padding:2rem">
+                                Aucune note enregistree pour cette matiere.
+                            </td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+</div>
+</body>
+</html>

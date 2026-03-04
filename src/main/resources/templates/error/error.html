@@ -1,0 +1,36 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <title>Erreur - Gestion Academique</title>
+    <link rel="stylesheet" th:href="@{/css/style.css}">
+</head>
+<body>
+<div style="min-height:100vh;display:flex;align-items:center;justify-content:center;background:var(--light-bg)">
+    <div class="card" style="max-width:520px;width:100%;text-align:center">
+        <div class="card-body" style="padding:3rem">
+            <!-- Icone selon le type d'erreur -->
+            <div style="font-size:5rem;margin-bottom:1rem">
+                <span th:if="${errorCode == 404}">&#128270;</span>
+                <span th:if="${errorCode == 409}">&#9888;&#65039;</span>
+                <span th:if="${errorCode != 404 and errorCode != 409}">&#10060;</span>
+            </div>
+            <!-- Code d'erreur -->
+            <div style="font-size:4rem;font-weight:900;color:var(--primary)"
+                 th:text="${errorCode}">500</div>
+            <!-- Titre de l'erreur -->
+            <h2 style="margin:0.5rem 0;color:#333" th:text="${errorTitle}">Erreur</h2>
+            <!-- Message descriptif -->
+            <p style="color:#666;margin-bottom:2rem" th:text="${errorMessage}">
+                Une erreur s'est produite.
+            </p>
+            <!-- Boutons de navigation -->
+            <div style="display:flex;gap:1rem;justify-content:center">
+                <a href="javascript:history.back()" class="btn btn-secondary">Retour</a>
+                <a href="/login" class="btn btn-primary">Accueil</a>
+            </div>
+        </div>
+    </div>
+</div>
+</body>
+</html>

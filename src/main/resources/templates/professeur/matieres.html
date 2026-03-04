@@ -1,0 +1,64 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <title>Mes Matieres</title>
+    <link rel="stylesheet" th:href="@{/css/style.css}">
+</head>
+<body>
+<nav class="navbar">
+    <a class="navbar-brand" href="/professeur/dashboard">&#127979; Espace Professeur</a>
+    <div class="navbar-links">
+        <a href="/professeur/dashboard">Dashboard</a>
+        <a href="/professeur/matieres">Mes Matieres</a>
+        <form th:action="@{/logout}" method="post" style="margin:0">
+            <button type="submit" class="btn btn-secondary btn-sm">Deconnexion</button>
+        </form>
+    </div>
+</nav>
+<div class="main-container">
+    <div class="page-header">
+        <div class="page-title">
+            Mes Matieres
+            <small>Toutes les matieres qui vous sont assignees</small>
+        </div>
+    </div>
+
+    <!-- Grille de cartes pour chaque matiere -->
+    <div style="display:grid;grid-template-columns:repeat(auto-fill,minmax(320px,1fr));gap:1.5rem">
+        <div th:each="m : ${matieres}" class="card" style="margin-bottom:0">
+            <div class="card-header">
+                <span th:text="${m.nom}"></span>
+                <span class="badge" style="background:rgba(255,255,255,0.2);color:white"
+                      th:text="'Coeff. ' + ${m.coefficient}"></span>
+            </div>
+            <div class="card-body">
+                <p style="color:#666;font-size:0.9rem;margin-bottom:1.2rem"
+                   th:text="${m.description != null ? m.description : 'Aucune description'}"></p>
+                <!-- 3 boutons d'action pour chaque matiere -->
+                <div style="display:flex;flex-direction:column;gap:8px">
+                    <a th:href="@{/professeur/matieres/{id}/etudiants(id=${m.id})}"
+                       class="btn btn-info" style="justify-content:center">
+                       Voir les etudiants
+                    </a>
+                    <a th:href="@{/professeur/matieres/{id}/notes(id=${m.id})}"
+                       class="btn btn-primary" style="justify-content:center">
+                       Gerer les notes
+                    </a>
+                    <a th:href="@{/professeur/matieres/{id}/moyennes(id=${m.id})}"
+                       class="btn btn-success" style="justify-content:center">
+                       Voir les moyennes
+                    </a>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div th:if="${#lists.isEmpty(matieres)}" class="card">
+        <div class="card-body" style="text-align:center;padding:3rem;color:#aaa">
+            Aucune matiere ne vous est assignee.
+        </div>
+    </div>
+</div>
+</body>
+</html>

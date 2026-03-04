@@ -1,0 +1,424 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Dashboard Admin</title>
+    <link rel="stylesheet" th:href="@{/css/style.css}">
+    <style>
+        body {
+            margin: 0;
+            font-family: 'Segoe UI', sans-serif;
+            background: #f0f2f5;
+        }
+
+        /* ── NAVBAR ─────────────────────────────── */
+        .navbar {
+            background: linear-gradient(135deg, #1a237e, #3949ab);
+            padding: 0 2rem;
+            height: 64px;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            box-shadow: 0 2px 12px rgba(26,35,126,0.3);
+            position: sticky;
+            top: 0;
+            z-index: 100;
+        }
+        .navbar-brand {
+            color: white;
+            font-size: 1.3rem;
+            font-weight: 800;
+            text-decoration: none;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+        .navbar-links {
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+        }
+        .navbar-links a {
+            color: rgba(255,255,255,0.85);
+            text-decoration: none;
+            padding: 8px 14px;
+            border-radius: 8px;
+            font-size: 0.88rem;
+            font-weight: 500;
+            transition: background 0.2s;
+        }
+        .navbar-links a:hover {
+            background: rgba(255,255,255,0.15);
+            color: white;
+        }
+        .navbar-links a.active {
+            background: rgba(255,255,255,0.2);
+            color: white;
+        }
+        .btn-logout {
+            background: rgba(255,255,255,0.15);
+            color: white !important;
+            border: 1px solid rgba(255,255,255,0.3);
+            padding: 7px 16px !important;
+            border-radius: 8px;
+            font-size: 0.85rem;
+            cursor: pointer;
+            transition: background 0.2s;
+        }
+        .btn-logout:hover {
+            background: rgba(255,255,255,0.25) !important;
+        }
+
+        /* ── CONTENU ─────────────────────────────── */
+        .page-wrapper {
+            max-width: 1300px;
+            margin: 0 auto;
+            padding: 2rem;
+        }
+
+        /* ── EN-TÊTE DE PAGE ─────────────────────── */
+        .page-header {
+            margin-bottom: 2rem;
+        }
+        .page-header h1 {
+            font-size: 1.8rem;
+            font-weight: 800;
+            color: #1a237e;
+            margin: 0 0 4px 0;
+        }
+        .page-header p {
+            color: #64748b;
+            margin: 0;
+            font-size: 0.95rem;
+        }
+
+        /* ── STATS CARDS ─────────────────────────── */
+        .stats-grid {
+            display: grid;
+            grid-template-columns: repeat(4, 1fr);
+            gap: 1.2rem;
+            margin-bottom: 2rem;
+        }
+        .stat-card {
+            background: white;
+            border-radius: 16px;
+            padding: 1.5rem;
+            display: flex;
+            align-items: center;
+            gap: 1rem;
+            box-shadow: 0 2px 12px rgba(0,0,0,0.06);
+            border-left: 4px solid;
+            transition: transform 0.2s, box-shadow 0.2s;
+        }
+        .stat-card:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 8px 24px rgba(0,0,0,0.1);
+        }
+        .stat-card.blue  { border-left-color: #3949ab; }
+        .stat-card.green { border-left-color: #2e7d32; }
+        .stat-card.orange{ border-left-color: #e65100; }
+        .stat-card.purple{ border-left-color: #6a1b9a; }
+        .stat-icon {
+            width: 56px;
+            height: 56px;
+            border-radius: 14px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 1.6rem;
+            flex-shrink: 0;
+        }
+        .stat-icon.blue  { background: #e8eaf6; }
+        .stat-icon.green { background: #e8f5e9; }
+        .stat-icon.orange{ background: #fff3e0; }
+        .stat-icon.purple{ background: #f3e5f5; }
+        .stat-value {
+            font-size: 2rem;
+            font-weight: 800;
+            color: #1e293b;
+            line-height: 1;
+        }
+        .stat-label {
+            font-size: 0.85rem;
+            color: #64748b;
+            margin-top: 4px;
+            font-weight: 500;
+        }
+
+        /* ── CARDS ───────────────────────────────── */
+        .card {
+            background: white;
+            border-radius: 16px;
+            box-shadow: 0 2px 12px rgba(0,0,0,0.06);
+            overflow: hidden;
+            margin-bottom: 1.5rem;
+        }
+        .card-header {
+            padding: 1.1rem 1.5rem;
+            background: linear-gradient(135deg, #1a237e, #3949ab);
+            color: white;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+        }
+        .card-header h3 {
+            margin: 0;
+            font-size: 1rem;
+            font-weight: 700;
+        }
+        .btn-header {
+            background: rgba(255,255,255,0.2);
+            color: white;
+            border: 1px solid rgba(255,255,255,0.3);
+            padding: 5px 14px;
+            border-radius: 8px;
+            text-decoration: none;
+            font-size: 0.82rem;
+            font-weight: 600;
+            transition: background 0.2s;
+        }
+        .btn-header:hover { background: rgba(255,255,255,0.3); }
+        .btn-header.green { background: #2e7d32; border-color: #2e7d32; }
+        .btn-header.green:hover { background: #1b5e20; }
+
+        /* ── TABLES ──────────────────────────────── */
+        table { width: 100%; border-collapse: collapse; }
+        thead th {
+            background: #f8fafc;
+            color: #475569;
+            font-size: 0.78rem;
+            text-transform: uppercase;
+            letter-spacing: 0.05em;
+            padding: 0.75rem 1.2rem;
+            text-align: left;
+            border-bottom: 2px solid #e2e8f0;
+        }
+        tbody td {
+            padding: 0.85rem 1.2rem;
+            border-bottom: 1px solid #f1f5f9;
+            font-size: 0.9rem;
+            color: #334155;
+        }
+        tbody tr:last-child td { border-bottom: none; }
+        tbody tr:hover { background: #f8fafc; }
+
+        /* ── BADGES ──────────────────────────────── */
+        .badge {
+            display: inline-block;
+            padding: 3px 10px;
+            border-radius: 20px;
+            font-size: 0.75rem;
+            font-weight: 600;
+        }
+        .badge-blue   { background: #e8eaf6; color: #3949ab; }
+        .badge-green  { background: #e8f5e9; color: #2e7d32; }
+        .badge-orange { background: #fff3e0; color: #e65100; }
+        .badge-red    { background: #ffebee; color: #c62828; }
+        .badge-gray   { background: #f1f5f9; color: #64748b; }
+
+        /* ── TWO COLUMNS ─────────────────────────── */
+        .two-cols {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 1.5rem;
+            margin-bottom: 1.5rem;
+        }
+        .two-cols .card { margin-bottom: 0; }
+
+        /* ── ALERT ───────────────────────────────── */
+        .alert-success {
+            background: #e8f5e9;
+            border: 1px solid #a5d6a7;
+            color: #2e7d32;
+            padding: 0.9rem 1.2rem;
+            border-radius: 10px;
+            margin-bottom: 1.5rem;
+            font-weight: 500;
+        }
+
+        @media (max-width: 900px) {
+            .stats-grid { grid-template-columns: repeat(2, 1fr); }
+            .two-cols   { grid-template-columns: 1fr; }
+        }
+        @media (max-width: 600px) {
+            .stats-grid { grid-template-columns: 1fr; }
+            .page-wrapper { padding: 1rem; }
+        }
+    </style>
+</head>
+<body>
+
+<!-- ── NAVBAR ─────────────────────────────────────────── -->
+<nav class="navbar">
+    <a class="navbar-brand" href="/admin/dashboard">🎓 Gestion Académique</a>
+    <div class="navbar-links">
+        <a href="/admin/dashboard" class="active">Dashboard</a>
+        <a href="/admin/professeurs">Professeurs</a>
+        <a href="/admin/etudiants">Étudiants</a>
+        <a href="/admin/matieres">Matières</a>
+        <form th:action="@{/logout}" method="post" style="margin:0">
+            <button type="submit" class="btn-logout">Déconnexion</button>
+        </form>
+    </div>
+</nav>
+
+<!-- ── CONTENU ────────────────────────────────────────── -->
+<div class="page-wrapper">
+
+    <!-- Alert succès -->
+    <div class="alert-success" th:if="${successMessage}">
+        ✅ <span th:text="${successMessage}"></span>
+    </div>
+
+    <!-- En-tête -->
+    <div class="page-header">
+        <h1>📊 Tableau de bord</h1>
+        <p>Vue d'ensemble de l'institution — bienvenue, Administrateur</p>
+    </div>
+
+    <!-- Statistiques -->
+    <div class="stats-grid">
+        <div class="stat-card blue">
+            <div class="stat-icon blue">👨‍🏫</div>
+            <div>
+                <div class="stat-value" th:text="${totalProfesseurs}">0</div>
+                <div class="stat-label">Professeurs</div>
+            </div>
+        </div>
+        <div class="stat-card green">
+            <div class="stat-icon green">👨‍🎓</div>
+            <div>
+                <div class="stat-value" th:text="${totalEtudiants}">0</div>
+                <div class="stat-label">Étudiants</div>
+            </div>
+        </div>
+        <div class="stat-card orange">
+            <div class="stat-icon orange">📚</div>
+            <div>
+                <div class="stat-value" th:text="${totalMatieres}">0</div>
+                <div class="stat-label">Matières</div>
+            </div>
+        </div>
+        <div class="stat-card purple">
+            <div class="stat-icon purple">🏫</div>
+            <div>
+                <div class="stat-value">1</div>
+                <div class="stat-label">Institution</div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Professeurs + Étudiants côte à côte -->
+    <div class="two-cols">
+
+        <!-- Professeurs récents -->
+        <div class="card">
+            <div class="card-header">
+                <h3>👨‍🏫 Professeurs récents</h3>
+                <a href="/admin/professeurs" class="btn-header">Voir tout →</a>
+            </div>
+            <table>
+                <thead>
+                    <tr>
+                        <th>Nom</th>
+                        <th>Spécialité</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    <tr th:each="prof, iter : ${professeurs}" th:if="${iter.index < 5}">
+                        <td>
+                            <strong th:text="${prof.prenom + ' ' + prof.nom}"></strong><br>
+                            <small style="color:#94a3b8" th:text="${prof.email}"></small>
+                        </td>
+                        <td>
+                            <span class="badge badge-blue" th:text="${prof.specialite}"></span>
+                        </td>
+                    </tr>
+                    <tr th:if="${#lists.isEmpty(professeurs)}">
+                        <td colspan="2" style="text-align:center;color:#94a3b8;padding:2rem">
+                            Aucun professeur enregistré
+                        </td>
+                    </tr>
+                </tbody>
+            </table>
+        </div>
+
+        <!-- Étudiants récents -->
+        <div class="card">
+            <div class="card-header">
+                <h3>👨‍🎓 Étudiants récents</h3>
+                <a href="/admin/etudiants" class="btn-header">Voir tout →</a>
+            </div>
+            <table>
+                <thead>
+                    <tr>
+                        <th>Nom</th>
+                        <th>Classe</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    <tr th:each="etu, iter : ${etudiants}" th:if="${iter.index < 5}">
+                        <td>
+                            <strong th:text="${etu.prenom + ' ' + etu.nom}"></strong><br>
+                            <small style="color:#94a3b8" th:text="${etu.matricule}"></small>
+                        </td>
+                        <td>
+                            <span class="badge badge-green" th:text="${etu.classe}"></span>
+                        </td>
+                    </tr>
+                    <tr th:if="${#lists.isEmpty(etudiants)}">
+                        <td colspan="2" style="text-align:center;color:#94a3b8;padding:2rem">
+                            Aucun étudiant enregistré
+                        </td>
+                    </tr>
+                </tbody>
+            </table>
+        </div>
+    </div>
+
+    <!-- Matières -->
+    <div class="card">
+        <div class="card-header">
+            <h3>📚 Matières</h3>
+            <a href="/admin/matieres/nouvelle" class="btn-header green">+ Nouvelle matière</a>
+        </div>
+        <table>
+            <thead>
+                <tr>
+                    <th>Nom</th>
+                    <th>Coefficient</th>
+                    <th>Professeur assigné</th>
+                    <th>Action</th>
+                </tr>
+            </thead>
+            <tbody>
+                <tr th:each="mat : ${matieres}">
+                    <td><strong th:text="${mat.nom}"></strong></td>
+                    <td><span class="badge badge-blue" th:text="'Coeff. ' + ${mat.coefficient}"></span></td>
+                    <td>
+                        <span th:if="${mat.professeurNom != null}"
+                              class="badge badge-green"
+                              th:text="${mat.professeurNom}"></span>
+                        <span th:if="${mat.professeurNom == null}"
+                              class="badge badge-red">Non assigné</span>
+                    </td>
+                    <td>
+                        <a th:href="@{/admin/matieres/modifier/{id}(id=${mat.id})}"
+                           style="color:#3949ab;text-decoration:none;font-weight:600;font-size:0.85rem">
+                            ✏️ Modifier
+                        </a>
+                    </td>
+                </tr>
+                <tr th:if="${#lists.isEmpty(matieres)}">
+                    <td colspan="4" style="text-align:center;color:#94a3b8;padding:2rem">
+                        Aucune matière enregistrée
+                    </td>
+                </tr>
+            </tbody>
+        </table>
+    </div>
+
+</div>
+</body>
+</html>

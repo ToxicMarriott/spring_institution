@@ -1,0 +1,113 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <title th:text="${titre}">Professeur</title>
+    <link rel="stylesheet" th:href="@{/css/style.css}">
+</head>
+<body>
+<nav class="navbar">
+    <a class="navbar-brand" href="/admin/dashboard">&#127979; Gestion Academique</a>
+    <div class="navbar-links">
+        <a href="/admin/dashboard">Dashboard</a>
+        <a href="/admin/professeurs">Professeurs</a>
+        <a href="/admin/etudiants">Etudiants</a>
+        <a href="/admin/matieres">Matieres</a>
+        <form th:action="@{/logout}" method="post" style="margin:0">
+            <button type="submit" class="btn btn-secondary btn-sm">Deconnexion</button>
+        </form>
+    </div>
+</nav>
+<div class="main-container">
+    <div class="page-header">
+        <div class="page-title">
+            <span th:text="${titre}">Professeur</span>
+            <small>Remplissez les informations du professeur</small>
+        </div>
+        <a href="/admin/professeurs" class="btn btn-secondary">Retour a la liste</a>
+    </div>
+
+    <div class="card">
+        <div class="card-header" th:text="${titre}">Formulaire</div>
+        <div class="card-body">
+            <!--
+                th:action : si professeur.id existe -> POST vers /modifier/{id}
+                            sinon -> POST vers /nouveau
+                th:object : lie le formulaire a l'objet ProfesseurDTO
+            -->
+            <form th:action="${professeur.id != null}
+                        ? @{/admin/professeurs/modifier/{id}(id=${professeur.id})}
+                        : @{/admin/professeurs/nouveau}"
+                  th:object="${professeur}"
+                  method="post">
+
+                <div class="form-grid">
+                    <!-- Prenom -->
+                    <div class="form-group">
+                        <label>Prenom *</label>
+                        <input type="text" th:field="*{prenom}" placeholder="Ex: Jean">
+                        <span class="error-msg" th:if="${#fields.hasErrors('prenom')}"
+                              th:errors="*{prenom}"></span>
+                    </div>
+                    <!-- Nom -->
+                    <div class="form-group">
+                        <label>Nom *</label>
+                        <input type="text" th:field="*{nom}" placeholder="Ex: Dupont">
+                        <span class="error-msg" th:if="${#fields.hasErrors('nom')}"
+                              th:errors="*{nom}"></span>
+                    </div>
+                    <!-- Email -->
+                    <div class="form-group">
+                        <label>Email *</label>
+                        <input type="email" th:field="*{email}" placeholder="Ex: dupont@school.com">
+                        <span class="error-msg" th:if="${#fields.hasErrors('email')}"
+                              th:errors="*{email}"></span>
+                    </div>
+                    <!-- Username -->
+                    <div class="form-group">
+                        <label>Nom d'utilisateur *</label>
+                        <input type="text" th:field="*{username}" placeholder="Ex: prof.dupont"
+                               th:readonly="${professeur.id != null}">
+                        <span class="error-msg" th:if="${#fields.hasErrors('username')}"
+                              th:errors="*{username}"></span>
+                    </div>
+                    <!-- Mot de passe (obligatoire a la creation, optionnel a la modif) -->
+                    <div class="form-group">
+                        <label>
+                            Mot de passe
+                            <span th:if="${professeur.id == null}">*</span>
+                            <span th:if="${professeur.id != null}" style="font-weight:400;color:#888">
+                                (laisser vide = inchange)
+                            </span>
+                        </label>
+                        <input type="password" th:field="*{password}" placeholder="Minimum 6 caracteres">
+                        <span class="error-msg" th:if="${#fields.hasErrors('password')}"
+                              th:errors="*{password}"></span>
+                    </div>
+                    <!-- Telephone -->
+                    <div class="form-group">
+                        <label>Telephone</label>
+                        <input type="text" th:field="*{telephone}" placeholder="Ex: +509-1234-5678">
+                    </div>
+                    <!-- Specialite -->
+                    <div class="form-group">
+                        <label>Specialite *</label>
+                        <input type="text" th:field="*{specialite}" placeholder="Ex: Informatique, Mathematiques">
+                        <span class="error-msg" th:if="${#fields.hasErrors('specialite')}"
+                              th:errors="*{specialite}"></span>
+                    </div>
+                </div>
+
+                <div class="form-actions">
+                    <button type="submit" class="btn btn-success">
+                        <span th:if="${professeur.id == null}">Creer le Professeur</span>
+                        <span th:if="${professeur.id != null}">Enregistrer les modifications</span>
+                    </button>
+                    <a href="/admin/professeurs" class="btn btn-secondary">Annuler</a>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>
+</body>
+</html>

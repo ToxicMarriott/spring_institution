@@ -1,0 +1,127 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org"
+      xmlns:sec="http://www.thymeleaf.org/extras/spring-security" lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <title>Espace Etudiant</title>
+    <link rel="stylesheet" th:href="@{/css/style.css}">
+</head>
+<body>
+<nav class="navbar">
+    <a class="navbar-brand" href="/etudiant/dashboard">&#127979; Espace Etudiant</a>
+    <div class="navbar-links">
+        <a href="/etudiant/dashboard">Dashboard</a>
+        <a href="/etudiant/notes">Mes Notes</a>
+        <a href="/etudiant/bulletin">Mon Bulletin</a>
+        <a href="/etudiant/moyenne">Ma Moyenne</a>
+        <span style="color:rgba(255,255,255,0.75);font-size:0.85rem"
+              sec:authentication="name"></span>
+        <form th:action="@{/logout}" method="post" style="margin:0">
+            <button type="submit" class="btn btn-secondary btn-sm">Deconnexion</button>
+        </form>
+    </div>
+</nav>
+
+<div class="main-container">
+    <div class="page-header">
+        <div class="page-title">
+            Bonjour, <span th:text="${etudiant.prenom}"></span> !
+            <small>Tableau de bord etudiant - <span th:text="${etudiant.classe}"></span></small>
+        </div>
+    </div>
+
+    <!-- Statistiques de l'etudiant -->
+    <div class="stats-grid">
+        <!-- Matricule -->
+        <div class="stat-card" style="border-left-color:#1565c0">
+            <div class="stat-icon">&#127891;</div>
+            <div class="stat-number" style="font-size:1.5rem" th:text="${etudiant.matricule}">-</div>
+            <div class="stat-label">Matricule</div>
+        </div>
+        <!-- Nombre de matieres -->
+        <div class="stat-card" style="border-left-color:#2e7d32">
+            <div class="stat-icon">&#128218;</div>
+            <div class="stat-number" th:text="${totalMatieres}">0</div>
+            <div class="stat-label">Matieres</div>
+        </div>
+        <!-- Nombre de notes -->
+        <div class="stat-card" style="border-left-color:#e65100">
+            <div class="stat-icon">&#128203;</div>
+            <div class="stat-number" th:text="${totalNotes}">0</div>
+            <div class="stat-label">Notes</div>
+        </div>
+        <!-- Moyenne generale avec couleur selon la valeur -->
+        <div class="stat-card"
+             th:style="${bulletin.moyenneGenerale >= 10 ?
+                        'border-left-color:#2e7d32' : 'border-left-color:#c62828'}">
+            <div class="stat-icon">&#128200;</div>
+            <div class="stat-number"
+                 th:style="${bulletin.moyenneGenerale >= 10 ? 'color:#2e7d32' : 'color:#c62828'}"
+                 th:text="${#numbers.formatDecimal(bulletin.moyenneGenerale, 1, 2)} + '/20'">
+            </div>
+            <div class="stat-label">Moyenne generale</div>
+        </div>
+    </div>
+
+    <!-- Apercu rapide par matiere -->
+    <div class="card">
+        <div class="card-header">
+            Apercu de mes notes par matiere
+            <div style="display:flex;gap:8px">
+                <a href="/etudiant/notes" class="btn btn-sm"
+                   style="background:rgba(255,255,255,0.2);color:white">Voir tout</a>
+                <a href="/etudiant/bulletin" class="btn btn-sm"
+                   style="background:rgba(255,255,255,0.2);color:white">Mon Bulletin</a>
+            </div>
+        </div>
+        <div class="card-body">
+            <div class="table-container">
+                <table>
+                    <thead>
+                        <tr>
+                            <th>Matiere</th>
+                            <th>Coefficient</th>
+                            <th>Moyenne</th>
+                            <th>Mention</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <!-- Iteration sur moyenneParMatiere (Map<String, Double>) -->
+                        <tr th:each="entry : ${bulletin.moyenneParMatiere}">
+                            <td><strong th:text="${entry.key}"></strong></td>
+                            <td>
+                                <span class="badge badge-info"
+                                      th:text="'x' + ${bulletin.coefficientParMatiere[entry.key]}"></span>
+                            </td>
+                            <td>
+                                <span class="badge"
+                                      th:classappend="${entry.value >= 14 ? 'badge-success' :
+                                                       (entry.value >= 10 ? 'badge-warning' : 'badge-danger')}"
+                                      th:text="${#numbers.formatDecimal(entry.value, 1, 2)} + '/20'">
+                                </span>
+                            </td>
+                            <td>
+                                <span th:classappend="${entry.value >= 16 ? 'mention-tb' :
+                                                       (entry.value >= 14 ? 'mention-b' :
+                                                       (entry.value >= 12 ? 'mention-ab' :
+                                                       (entry.value >= 10 ? 'mention-p' : 'mention-i')))}"
+                                      th:text="${entry.value >= 16 ? 'Tres Bien' :
+                                                (entry.value >= 14 ? 'Bien' :
+                                                (entry.value >= 12 ? 'Assez Bien' :
+                                                (entry.value >= 10 ? 'Passable' : 'Insuffisant')))}">
+                                </span>
+                            </td>
+                        </tr>
+                        <tr th:if="${#maps.isEmpty(bulletin.moyenneParMatiere)}">
+                            <td colspan="4" style="text-align:center;color:#aaa;padding:2rem">
+                                Aucune note enregistree pour le moment.
+                            </td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+</div>
+</body>
+</html>

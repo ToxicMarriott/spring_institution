@@ -1,0 +1,302 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <title>Bulletin Semestriel</title>
+    <link rel="stylesheet" th:href="@{/css/style.css}">
+    <style>
+        /* Styles specifiques au bulletin pour une impression propre */
+        @media print {
+            .navbar, .no-print { display: none !important; }
+            body { background: white; }
+            .bulletin-container { max-width: 100%; }
+        }
+        .bulletin-wrapper {
+            background: white;
+            border-radius: 16px;
+            box-shadow: 0 8px 40px rgba(26,35,126,0.15);
+            overflow: hidden;
+            max-width: 900px;
+            margin: 0 auto;
+        }
+        /* En-tete officielle du bulletin */
+        .bulletin-entete {
+            background: linear-gradient(135deg, #1a237e, #3f51b5);
+            color: white;
+            padding: 2rem;
+            text-align: center;
+            position: relative;
+        }
+        .bulletin-entete h1 {
+            font-size: 1.8rem;
+            font-weight: 800;
+            letter-spacing: 0.05em;
+        }
+        .bulletin-entete h2 {
+            font-size: 1.1rem;
+            opacity: 0.85;
+            margin-top: 0.3rem;
+            font-weight: 400;
+        }
+        .bulletin-entete .annee {
+            position: absolute;
+            top: 1rem;
+            right: 1.5rem;
+            background: rgba(255,255,255,0.15);
+            padding: 0.3rem 0.8rem;
+            border-radius: 20px;
+            font-size: 0.85rem;
+        }
+        /* Infos identite de l'etudiant */
+        .etudiant-infos {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 0;
+            border-bottom: 2px solid #e8eaf6;
+        }
+        .info-cell {
+            padding: 1rem 1.5rem;
+            border-right: 1px solid #e8eaf6;
+        }
+        .info-cell:last-child { border-right: none; }
+        .info-cell .lbl {
+            font-size: 0.75rem;
+            text-transform: uppercase;
+            color: #888;
+            letter-spacing: 0.05em;
+        }
+        .info-cell .val {
+            font-size: 1rem;
+            font-weight: 700;
+            color: #1a237e;
+            margin-top: 2px;
+        }
+        /* Tableau de notes du bulletin */
+        .bulletin-table thead th {
+            background: #1a237e;
+            color: white;
+            padding: 0.75rem 1rem;
+            font-size: 0.82rem;
+            text-transform: uppercase;
+        }
+        .bulletin-table tbody tr:nth-child(even) { background: #f8f9ff; }
+        .bulletin-table tbody td { padding: 0.75rem 1rem; border-bottom: 1px solid #f0f0f0; }
+        /* Pied de bulletin avec la moyenne finale -->
+        .bulletin-footer {
+            background: #f8f9ff;
+            border-top: 3px solid #1a237e;
+            padding: 2rem;
+            display: flex;
+            align-items: center;
+            justify-content: space-around;
+            flex-wrap: wrap;
+            gap: 1rem;
+        }
+        .moyenne-bloc { text-align: center; }
+        .moyenne-bloc .score {
+            font-size: 3.5rem;
+            font-weight: 900;
+            line-height: 1;
+        }
+        .score-ok { color: #2e7d32; }
+        .score-ko { color: #c62828; }
+        .rang-bloc { text-align: center; }
+        .rang-bloc .rang-val {
+            font-size: 2rem;
+            font-weight: 800;
+            color: #1a237e;
+        }
+        .decision-bloc {
+            text-align: center;
+            padding: 1rem 2rem;
+            border-radius: 12px;
+        }
+        .decision-admis { background: #e8f5e9; border: 2px solid #2e7d32; }
+        .decision-echec { background: #ffebee; border: 2px solid #c62828; }
+        .decision-texte {
+            font-size: 1.3rem;
+            font-weight: 800;
+        }
+    </style>
+</head>
+<body>
+<nav class="navbar no-print">
+    <a class="navbar-brand" href="/etudiant/dashboard">&#127979; Espace Etudiant</a>
+    <div class="navbar-links">
+        <a href="/etudiant/dashboard">Dashboard</a>
+        <a href="/etudiant/notes">Mes Notes</a>
+        <a href="/etudiant/bulletin">Mon Bulletin</a>
+        <a href="/etudiant/moyenne">Ma Moyenne</a>
+        <form th:action="@{/logout}" method="post" style="margin:0">
+            <button type="submit" class="btn btn-secondary btn-sm">Deconnexion</button>
+        </form>
+    </div>
+</nav>
+
+<div class="main-container">
+    <div class="page-header no-print">
+        <div class="page-title">
+            Bulletin Semestriel
+            <small>Document officiel de resultats</small>
+        </div>
+        <!-- Bouton impression du bulletin -->
+        <button onclick="window.print()" class="btn btn-primary">Imprimer le Bulletin</button>
+    </div>
+
+    <!-- ========== CORPS DU BULLETIN ========== -->
+    <div class="bulletin-wrapper">
+
+        <!-- En-tete officielle -->
+        <div class="bulletin-entete">
+            <span class="annee">Annee 2024-2025</span>
+            <div style="font-size:3rem;margin-bottom:0.5rem">&#127979;</div>
+            <h1>BULLETIN SEMESTRIEL</h1>
+            <h2>Institution d'Enseignement Superieur</h2>
+        </div>
+
+        <!-- Informations de l'etudiant -->
+        <div class="etudiant-infos">
+            <div class="info-cell">
+                <div class="lbl">Nom Complet</div>
+                <div class="val" th:text="${bulletin.etudiantNom}"></div>
+            </div>
+            <div class="info-cell">
+                <div class="lbl">Matricule</div>
+                <div class="val" th:text="${bulletin.etudiantMatricule}"></div>
+            </div>
+            <div class="info-cell">
+                <div class="lbl">Classe / Filiere</div>
+                <div class="val" th:text="${bulletin.etudiantClasse}"></div>
+            </div>
+        </div>
+
+        <!-- Tableau des notes par matiere -->
+        <div style="padding:1.5rem">
+            <table class="bulletin-table" style="width:100%;border-collapse:collapse">
+                <thead>
+                    <tr>
+                        <th>Matiere</th>
+                        <th style="text-align:center">Coefficient</th>
+                        <th>Notes obtenues</th>
+                        <th style="text-align:center">Moyenne</th>
+                        <th style="text-align:center">Mention</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    <!--
+                        Boucle sur notesParMatiere (Map<String, List<NoteDTO>>)
+                        Pour chaque matiere, on affiche toutes les notes sur une ligne
+                    -->
+                    <tr th:each="entry : ${bulletin.notesParMatiere}">
+                        <td style="font-weight:600" th:text="${entry.key}"></td>
+                        <!-- Coefficient de la matiere -->
+                        <td style="text-align:center">
+                            <span class="badge badge-info"
+                                  th:text="${bulletin.coefficientParMatiere[entry.key]}"></span>
+                        </td>
+                        <!-- Liste de toutes les notes de cette matiere sur la meme cellule -->
+                        <td>
+                            <span th:each="note, stat : ${entry.value}">
+                                <span class="badge"
+                                      th:classappend="${note.valeur >= 14 ? 'badge-success' :
+                                                       (note.valeur >= 10 ? 'badge-warning' : 'badge-danger')}"
+                                      th:text="${note.typeEvaluation} + ': ' + ${note.valeur}">
+                                </span>
+                            </span>
+                        </td>
+                        <!-- Moyenne de la matiere -->
+                        <td style="text-align:center">
+                            <span th:with="moy=${bulletin.moyenneParMatiere[entry.key]}"
+                                  class="badge"
+                                  th:classappend="${moy >= 14 ? 'badge-success' :
+                                                   (moy >= 10 ? 'badge-warning' : 'badge-danger')}"
+                                  th:text="${#numbers.formatDecimal(moy, 1, 2)} + '/20'">
+                            </span>
+                        </td>
+                        <!-- Mention de la matiere -->
+                        <td style="text-align:center">
+                            <span th:with="moy=${bulletin.moyenneParMatiere[entry.key]}"
+                                  th:classappend="${moy >= 16 ? 'mention-tb' :
+                                                   (moy >= 14 ? 'mention-b' :
+                                                   (moy >= 12 ? 'mention-ab' :
+                                                   (moy >= 10 ? 'mention-p' : 'mention-i')))}"
+                                  th:text="${moy >= 16 ? 'Tres Bien' :
+                                            (moy >= 14 ? 'Bien' :
+                                            (moy >= 12 ? 'Assez Bien' :
+                                            (moy >= 10 ? 'Passable' : 'Insuffisant')))}">
+                            </span>
+                        </td>
+                    </tr>
+
+                    <!-- Ligne vide si aucune note -->
+                    <tr th:if="${#maps.isEmpty(bulletin.notesParMatiere)}">
+                        <td colspan="5" style="text-align:center;color:#aaa;padding:2rem">
+                            Aucune note disponible pour ce semestre.
+                        </td>
+                    </tr>
+                </tbody>
+            </table>
+        </div>
+
+        <!-- Pied de bulletin : moyenne generale, rang et decision -->
+        <div class="bulletin-footer">
+            <!-- Moyenne generale -->
+            <div class="moyenne-bloc">
+                <div class="score"
+                     th:classappend="${bulletin.moyenneGenerale >= 10 ? 'score-ok' : 'score-ko'}"
+                     th:text="${#numbers.formatDecimal(bulletin.moyenneGenerale, 1, 2)}">
+                </div>
+                <div style="font-size:1.2rem;color:#888">/ 20</div>
+                <div style="font-size:0.8rem;text-transform:uppercase;color:#888;margin-top:4px">
+                    Moyenne Generale
+                </div>
+            </div>
+
+            <!-- Rang dans la classe -->
+            <div th:if="${bulletin.rang != null and bulletin.rang > 0}" class="rang-bloc">
+                <div class="rang-val">
+                    <span th:text="${bulletin.rang}"></span><sup>e</sup> / <span th:text="${totalClasse}"></span>
+                </div>
+                <div style="font-size:0.8rem;text-transform:uppercase;color:#888;margin-top:4px">
+                    Rang dans la classe
+                </div>
+            </div>
+
+            <!-- Mention finale -->
+            <div class="moyenne-bloc">
+                <div style="font-size:1.5rem;font-weight:800"
+                     th:classappend="${bulletin.mention == 'Tres Bien' ? 'mention-tb' :
+                                      (bulletin.mention == 'Bien' ? 'mention-b' :
+                                      (bulletin.mention == 'Assez Bien' ? 'mention-ab' :
+                                      (bulletin.mention == 'Passable' ? 'mention-p' : 'mention-i')))}"
+                     th:text="${bulletin.mention}">
+                </div>
+                <div style="font-size:0.8rem;text-transform:uppercase;color:#888;margin-top:4px">
+                    Mention
+                </div>
+            </div>
+
+            <!-- Decision : Admis ou Redoublant -->
+            <div class="decision-bloc"
+                 th:classappend="${bulletin.moyenneGenerale >= 10 ? 'decision-admis' : 'decision-echec'}">
+                <div class="decision-texte"
+                     th:style="${bulletin.moyenneGenerale >= 10 ? 'color:#2e7d32' : 'color:#c62828'}"
+                     th:text="${bulletin.moyenneGenerale >= 10 ? 'ADMIS(E)' : 'A RATTRAPER'}">
+                </div>
+                <div style="font-size:0.8rem;margin-top:4px;color:#888">Decision du jury</div>
+            </div>
+        </div>
+
+        <!-- Signature (pour impression) -->
+        <div style="display:flex;justify-content:space-between;padding:1.5rem 2rem;
+                    border-top:1px solid #e8eaf6;color:#aaa;font-size:0.85rem">
+            <div>Date d'edition : <span th:text="${#dates.format(#dates.createNow(), 'dd/MM/yyyy')}"></span></div>
+            <div style="text-align:center">
+                <div>Signature du Directeur Pedagogique</div>
+                <div style="margin-top:2rem;border-top:1px solid #ccc;padding-top:0.3rem">_________________________</div>
+            </div>
+        </div>
+    </div>
+</div>
+</body>
+</html>

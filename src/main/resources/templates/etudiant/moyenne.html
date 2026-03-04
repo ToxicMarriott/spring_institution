@@ -1,0 +1,123 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <title>Ma Moyenne Generale</title>
+    <link rel="stylesheet" th:href="@{/css/style.css}">
+</head>
+<body>
+<nav class="navbar">
+    <a class="navbar-brand" href="/etudiant/dashboard">&#127979; Espace Etudiant</a>
+    <div class="navbar-links">
+        <a href="/etudiant/dashboard">Dashboard</a>
+        <a href="/etudiant/notes">Mes Notes</a>
+        <a href="/etudiant/bulletin">Mon Bulletin</a>
+        <a href="/etudiant/moyenne">Ma Moyenne</a>
+        <form th:action="@{/logout}" method="post" style="margin:0">
+            <button type="submit" class="btn btn-secondary btn-sm">Deconnexion</button>
+        </form>
+    </div>
+</nav>
+<div class="main-container">
+    <div class="page-header">
+        <div class="page-title">
+            Ma Moyenne Generale
+            <small>Calcul pondere par les coefficients de chaque matiere</small>
+        </div>
+        <a href="/etudiant/bulletin" class="btn btn-primary">Voir le Bulletin Complet</a>
+    </div>
+
+    <!-- Affichage grand format de la moyenne -->
+    <div class="card" style="text-align:center">
+        <div class="card-body" style="padding:3rem">
+            <div style="font-size:6rem;font-weight:900;line-height:1"
+                 th:style="${bulletin.moyenneGenerale >= 10 ? 'color:#2e7d32' : 'color:#c62828'}"
+                 th:text="${#numbers.formatDecimal(bulletin.moyenneGenerale, 1, 2)}">
+            </div>
+            <div style="font-size:1.5rem;color:#888;margin-top:0.5rem">/ 20</div>
+            <!-- Mention avec couleur -->
+            <div style="margin-top:1rem;font-size:1.8rem;font-weight:700"
+                 th:classappend="${bulletin.mention == 'Tres Bien' ? 'mention-tb' :
+                                  (bulletin.mention == 'Bien' ? 'mention-b' :
+                                  (bulletin.mention == 'Assez Bien' ? 'mention-ab' :
+                                  (bulletin.mention == 'Passable' ? 'mention-p' : 'mention-i')))}"
+                 th:text="${bulletin.mention}">
+            </div>
+            <!-- Icone selon la reussite -->
+            <div style="font-size:3rem;margin-top:1rem"
+                 th:text="${bulletin.moyenneGenerale >= 10 ? '&#127881;' : '&#128532;'}">
+            </div>
+        </div>
+    </div>
+
+    <!-- Detail par matiere avec calcul de ponderation -->
+    <div class="card">
+        <div class="card-header">Detail du calcul par matiere</div>
+        <div class="card-body">
+            <div class="table-container">
+                <table>
+                    <thead>
+                        <tr>
+                            <th>Matiere</th>
+                            <th>Coefficient</th>
+                            <th>Moyenne matiere</th>
+                            <th>Points (moy x coeff)</th>
+                            <th>Mention</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <tr th:each="entry : ${bulletin.moyenneParMatiere}">
+                            <td><strong th:text="${entry.key}"></strong></td>
+                            <td>
+                                <span class="badge badge-info"
+                                      th:text="'x' + ${bulletin.coefficientParMatiere[entry.key]}"></span>
+                            </td>
+                            <td>
+                                <span class="badge"
+                                      th:classappend="${entry.value >= 14 ? 'badge-success' :
+                                                       (entry.value >= 10 ? 'badge-warning' : 'badge-danger')}"
+                                      th:text="${#numbers.formatDecimal(entry.value, 1, 2)} + '/20'">
+                                </span>
+                            </td>
+                            <!-- Points : moyenne x coefficient -->
+                            <td th:with="coeff=${bulletin.coefficientParMatiere[entry.key]}"
+                                th:text="${#numbers.formatDecimal(entry.value * coeff, 1, 2)}">
+                            </td>
+                            <td>
+                                <span th:classappend="${entry.value >= 16 ? 'mention-tb' :
+                                                       (entry.value >= 14 ? 'mention-b' :
+                                                       (entry.value >= 12 ? 'mention-ab' :
+                                                       (entry.value >= 10 ? 'mention-p' : 'mention-i')))}"
+                                      th:text="${entry.value >= 16 ? 'Tres Bien' :
+                                                (entry.value >= 14 ? 'Bien' :
+                                                (entry.value >= 12 ? 'Assez Bien' :
+                                                (entry.value >= 10 ? 'Passable' : 'Insuffisant')))}">
+                                </span>
+                            </td>
+                        </tr>
+                    </tbody>
+                    <!-- Ligne de total -->
+                    <tfoot>
+                        <tr style="background:#f8f9ff;font-weight:700">
+                            <td colspan="2">MOYENNE GENERALE PONDEREE</td>
+                            <td colspan="2">
+                                <span class="badge"
+                                      th:classappend="${bulletin.moyenneGenerale >= 10 ? 'badge-success' : 'badge-danger'}"
+                                      th:text="${#numbers.formatDecimal(bulletin.moyenneGenerale, 1, 2)} + '/20'">
+                                </span>
+                            </td>
+                            <td th:text="${bulletin.mention}"
+                                th:classappend="${bulletin.mention == 'Tres Bien' ? 'mention-tb' :
+                                                 (bulletin.mention == 'Bien' ? 'mention-b' :
+                                                 (bulletin.mention == 'Assez Bien' ? 'mention-ab' :
+                                                 (bulletin.mention == 'Passable' ? 'mention-p' : 'mention-i')))}">
+                            </td>
+                        </tr>
+                    </tfoot>
+                </table>
+            </div>
+        </div>
+    </div>
+</div>
+</body>
+</html>

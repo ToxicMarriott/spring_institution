@@ -1,0 +1,68 @@
+<!DOCTYPE html>
+<html lang="fr" xmlns:th="http://www.thymeleaf.org"
+      xmlns:sec="http://www.thymeleaf.org/extras/spring-security">
+<body>
+
+<!-- =====================================================
+     Fragment de sidebar : réutilisable dans toutes les pages admin
+     Utilisation : th:replace="~{fragments/sidebar-admin :: sidebar}"
+===================================================== -->
+<div th:fragment="sidebar" class="sidebar">
+
+    <!-- En-tête de la sidebar -->
+    <div class="sidebar-header">
+        <div class="logo-icon">🎓</div>
+        <h2>Gestion Académique</h2>
+        <p>Portail Administrateur</p>
+    </div>
+
+    <!-- Menu de navigation -->
+    <nav class="sidebar-nav">
+        <div class="nav-section-title">Navigation</div>
+
+        <a href="/admin/dashboard" class="nav-link">
+            <span class="nav-icon">📊</span>
+            Tableau de bord
+        </a>
+
+        <div class="nav-section-title">Gestion</div>
+
+        <a href="/admin/professeurs" class="nav-link">
+            <span class="nav-icon">👨‍🏫</span>
+            Professeurs
+        </a>
+
+        <a href="/admin/etudiants" class="nav-link">
+            <span class="nav-icon">👨‍🎓</span>
+            Étudiants
+        </a>
+
+        <a href="/admin/matieres" class="nav-link">
+            <span class="nav-icon">📚</span>
+            Matières
+        </a>
+    </nav>
+
+    <!-- Pied de sidebar avec info utilisateur et déconnexion -->
+    <div class="sidebar-footer">
+        <div class="user-info">
+            <div class="user-avatar">A</div>
+            <div class="user-details">
+                <!-- Affiche le nom d'utilisateur connecté via Spring Security -->
+                <div class="name" sec:authentication="name">Admin</div>
+                <div class="role">Administrateur</div>
+            </div>
+        </div>
+
+        <!-- Formulaire de déconnexion (POST requis par Spring Security CSRF) -->
+        <form th:action="@{/logout}" method="post" style="display: inline;">
+            <input type="hidden" th:name="${_csrf.parameterName}" th:value="${_csrf.token}"/>
+            <button type="submit" style="background: none; border: none; cursor: pointer; padding: 0;">
+                <span class="logout-btn">🚪 Déconnexion</span>
+            </button>
+        </form>
+    </div>
+</div>
+
+</body>
+</html>

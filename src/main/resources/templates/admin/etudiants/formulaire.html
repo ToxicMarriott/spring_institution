@@ -1,0 +1,111 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <title th:text="${titre}">Etudiant</title>
+    <link rel="stylesheet" th:href="@{/css/style.css}">
+</head>
+<body>
+<nav class="navbar">
+    <a class="navbar-brand" href="/admin/dashboard">&#127979; Gestion Academique</a>
+    <div class="navbar-links">
+        <a href="/admin/dashboard">Dashboard</a>
+        <a href="/admin/professeurs">Professeurs</a>
+        <a href="/admin/etudiants">Etudiants</a>
+        <a href="/admin/matieres">Matieres</a>
+        <form th:action="@{/logout}" method="post" style="margin:0">
+            <button type="submit" class="btn btn-secondary btn-sm">Deconnexion</button>
+        </form>
+    </div>
+</nav>
+<div class="main-container">
+    <div class="page-header">
+        <div class="page-title">
+            <span th:text="${titre}">Etudiant</span>
+            <small>Informations de l'etudiant</small>
+        </div>
+        <a href="/admin/etudiants" class="btn btn-secondary">Retour a la liste</a>
+    </div>
+
+    <div class="card">
+        <div class="card-header" th:text="${titre}">Formulaire</div>
+        <div class="card-body">
+            <form th:action="${etudiant.id != null}
+                        ? @{/admin/etudiants/modifier/{id}(id=${etudiant.id})}
+                        : @{/admin/etudiants/nouveau}"
+                  th:object="${etudiant}"
+                  method="post">
+
+                <div class="form-grid">
+                    <div class="form-group">
+                        <label>Prenom *</label>
+                        <input type="text" th:field="*{prenom}" placeholder="Ex: Marie">
+                        <span class="error-msg" th:if="${#fields.hasErrors('prenom')}"
+                              th:errors="*{prenom}"></span>
+                    </div>
+                    <div class="form-group">
+                        <label>Nom *</label>
+                        <input type="text" th:field="*{nom}" placeholder="Ex: Martin">
+                        <span class="error-msg" th:if="${#fields.hasErrors('nom')}"
+                              th:errors="*{nom}"></span>
+                    </div>
+                    <div class="form-group">
+                        <label>Email *</label>
+                        <input type="email" th:field="*{email}" placeholder="Ex: martin@school.com">
+                        <span class="error-msg" th:if="${#fields.hasErrors('email')}"
+                              th:errors="*{email}"></span>
+                    </div>
+                    <div class="form-group">
+                        <label>Nom d'utilisateur *</label>
+                        <input type="text" th:field="*{username}" placeholder="Ex: etu.martin"
+                               th:readonly="${etudiant.id != null}">
+                        <span class="error-msg" th:if="${#fields.hasErrors('username')}"
+                              th:errors="*{username}"></span>
+                    </div>
+                    <div class="form-group">
+                        <label>
+                            Mot de passe
+                            <span th:if="${etudiant.id == null}">*</span>
+                            <span th:if="${etudiant.id != null}" style="font-weight:400;color:#888">
+                                (laisser vide = inchange)
+                            </span>
+                        </label>
+                        <input type="password" th:field="*{password}" placeholder="Minimum 6 caracteres">
+                        <span class="error-msg" th:if="${#fields.hasErrors('password')}"
+                              th:errors="*{password}"></span>
+                    </div>
+                    <!-- Matricule unique pour chaque etudiant -->
+                    <div class="form-group">
+                        <label>Matricule *</label>
+                        <input type="text" th:field="*{matricule}" placeholder="Ex: ETU2024001">
+                        <span class="error-msg" th:if="${#fields.hasErrors('matricule')}"
+                              th:errors="*{matricule}"></span>
+                    </div>
+                    <!-- Classe avec suggestions basees sur les classes existantes -->
+                    <div class="form-group">
+                        <label>Classe *</label>
+                        <input type="text" th:field="*{classe}"
+                               placeholder="Ex: 3eme Annee Informatique"
+                               list="classes-list">
+                        <!-- datalist : suggestions de classes existantes -->
+                        <datalist id="classes-list">
+                            <option th:each="c : ${classes}" th:value="${c}"></option>
+                        </datalist>
+                        <span class="error-msg" th:if="${#fields.hasErrors('classe')}"
+                              th:errors="*{classe}"></span>
+                    </div>
+                </div>
+
+                <div class="form-actions">
+                    <button type="submit" class="btn btn-success">
+                        <span th:if="${etudiant.id == null}">Creer l'Etudiant</span>
+                        <span th:if="${etudiant.id != null}">Enregistrer les modifications</span>
+                    </button>
+                    <a href="/admin/etudiants" class="btn btn-secondary">Annuler</a>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>
+</body>
+</html>

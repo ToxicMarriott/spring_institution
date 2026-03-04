@@ -1,0 +1,100 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org"
+      xmlns:sec="http://www.thymeleaf.org/extras/spring-security" lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <title>Espace Professeur</title>
+    <link rel="stylesheet" th:href="@{/css/style.css}">
+</head>
+<body>
+<nav class="navbar">
+    <a class="navbar-brand" href="/professeur/dashboard">&#127979; Espace Professeur</a>
+    <div class="navbar-links">
+        <a href="/professeur/dashboard">Dashboard</a>
+        <a href="/professeur/matieres">Mes Matieres</a>
+        <span style="color:rgba(255,255,255,0.75);font-size:0.85rem"
+              sec:authentication="name"></span>
+        <form th:action="@{/logout}" method="post" style="margin:0">
+            <button type="submit" class="btn btn-secondary btn-sm">Deconnexion</button>
+        </form>
+    </div>
+</nav>
+
+<div class="main-container">
+    <div th:if="${successMsg}" class="alert alert-success" th:text="${successMsg}"></div>
+
+    <div class="page-header">
+        <div class="page-title">
+            Bonjour, <span th:text="${professeur.prenom}"></span> !
+            <small>Tableau de bord - Espace Professeur</small>
+        </div>
+    </div>
+
+    <!-- Statistiques rapides -->
+    <div class="stats-grid">
+        <div class="stat-card">
+            <div class="stat-icon">&#128218;</div>
+            <div class="stat-number" th:text="${totalMatieres}">0</div>
+            <div class="stat-label">Matieres assignees</div>
+        </div>
+        <div class="stat-card" style="border-left-color:#2e7d32">
+            <div class="stat-icon">&#127979;</div>
+            <div class="stat-number" th:text="${professeur.specialite}">-</div>
+            <div class="stat-label">Specialite</div>
+        </div>
+        <div class="stat-card" style="border-left-color:#e65100">
+            <div class="stat-icon">&#128140;</div>
+            <div class="stat-number" th:text="${professeur.email}">-</div>
+            <div class="stat-label">Email</div>
+        </div>
+    </div>
+
+    <!-- Liste des matieres assignees -->
+    <div class="card">
+        <div class="card-header">
+            Mes Matieres
+            <a href="/professeur/matieres" class="btn btn-sm"
+               style="background:rgba(255,255,255,0.2);color:white">Voir tout</a>
+        </div>
+        <div class="card-body">
+            <div class="table-container">
+                <table>
+                    <thead>
+                        <tr>
+                            <th>Matiere</th>
+                            <th>Coefficient</th>
+                            <th>Description</th>
+                            <th>Actions rapides</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <tr th:each="m : ${matieres}">
+                            <td><strong th:text="${m.nom}"></strong></td>
+                            <td>
+                                <span class="badge badge-info"
+                                      th:text="'Coeff. ' + ${m.coefficient}"></span>
+                            </td>
+                            <td th:text="${m.description != null ? m.description : '-'}"></td>
+                            <td style="display:flex;gap:6px;flex-wrap:wrap">
+                                <!-- Acces rapide aux notes et aux etudiants de chaque matiere -->
+                                <a th:href="@{/professeur/matieres/{id}/notes(id=${m.id})}"
+                                   class="btn btn-primary btn-sm">Notes</a>
+                                <a th:href="@{/professeur/matieres/{id}/etudiants(id=${m.id})}"
+                                   class="btn btn-info btn-sm">Etudiants</a>
+                                <a th:href="@{/professeur/matieres/{id}/moyennes(id=${m.id})}"
+                                   class="btn btn-success btn-sm">Moyennes</a>
+                            </td>
+                        </tr>
+                        <tr th:if="${#lists.isEmpty(matieres)}">
+                            <td colspan="4" style="text-align:center;color:#aaa;padding:2rem">
+                                Aucune matiere ne vous est assignee pour le moment.
+                            </td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+</div>
+</body>
+</html>

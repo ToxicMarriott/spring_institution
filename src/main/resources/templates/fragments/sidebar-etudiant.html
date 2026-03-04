@@ -1,0 +1,44 @@
+<!DOCTYPE html>
+<html lang="fr" xmlns:th="http://www.thymeleaf.org"
+      xmlns:sec="http://www.thymeleaf.org/extras/spring-security">
+<body>
+<div th:fragment="sidebar" class="sidebar">
+    <div class="sidebar-header">
+        <div class="logo-icon">🎓</div>
+        <h2>Gestion Académique</h2>
+        <p>Portail Étudiant</p>
+    </div>
+    <nav class="sidebar-nav">
+        <div class="nav-section-title">Navigation</div>
+        <a href="/etudiant/dashboard" class="nav-link">
+            <span class="nav-icon">📊</span> Tableau de bord
+        </a>
+        <div class="nav-section-title">Résultats</div>
+        <a href="/etudiant/notes" class="nav-link">
+            <span class="nav-icon">📝</span> Mes Notes
+        </a>
+        <a href="/etudiant/moyenne" class="nav-link">
+            <span class="nav-icon">📈</span> Ma Moyenne
+        </a>
+        <a href="/etudiant/bulletin" class="nav-link">
+            <span class="nav-icon">📋</span> Mon Bulletin
+        </a>
+    </nav>
+    <div class="sidebar-footer">
+        <div class="user-info">
+            <div class="user-avatar">E</div>
+            <div class="user-details">
+                <div class="name" sec:authentication="name">Étudiant</div>
+                <div class="role">Apprenant</div>
+            </div>
+        </div>
+        <form th:action="@{/logout}" method="post" style="display:inline;">
+            <input type="hidden" th:name="${_csrf.parameterName}" th:value="${_csrf.token}"/>
+            <button type="submit" style="background:none;border:none;cursor:pointer;padding:0;">
+                <span class="logout-btn">🚪 Déconnexion</span>
+            </button>
+        </form>
+    </div>
+</div>
+</body>
+</html>

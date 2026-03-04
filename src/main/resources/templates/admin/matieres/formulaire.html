@@ -1,0 +1,95 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <title th:text="${titre}">Matiere</title>
+    <link rel="stylesheet" th:href="@{/css/style.css}">
+</head>
+<body>
+<nav class="navbar">
+    <a class="navbar-brand" href="/admin/dashboard">&#127979; Gestion Academique</a>
+    <div class="navbar-links">
+        <a href="/admin/dashboard">Dashboard</a>
+        <a href="/admin/professeurs">Professeurs</a>
+        <a href="/admin/etudiants">Etudiants</a>
+        <a href="/admin/matieres">Matieres</a>
+        <form th:action="@{/logout}" method="post" style="margin:0">
+            <button type="submit" class="btn btn-secondary btn-sm">Deconnexion</button>
+        </form>
+    </div>
+</nav>
+<div class="main-container">
+    <div class="page-header">
+        <div class="page-title">
+            <span th:text="${titre}">Matiere</span>
+            <small>Parametres de la matiere et affectation professeur</small>
+        </div>
+        <a href="/admin/matieres" class="btn btn-secondary">Retour a la liste</a>
+    </div>
+
+    <div class="card">
+        <div class="card-header" th:text="${titre}">Formulaire</div>
+        <div class="card-body">
+            <form th:action="${matiere.id != null}
+                        ? @{/admin/matieres/modifier/{id}(id=${matiere.id})}
+                        : @{/admin/matieres/nouvelle}"
+                  th:object="${matiere}"
+                  method="post">
+
+                <div class="form-grid">
+                    <!-- Nom de la matiere -->
+                    <div class="form-group">
+                        <label>Nom de la matiere *</label>
+                        <input type="text" th:field="*{nom}"
+                               placeholder="Ex: Algorithmique, Mathematiques">
+                        <span class="error-msg" th:if="${#fields.hasErrors('nom')}"
+                              th:errors="*{nom}"></span>
+                    </div>
+
+                    <!-- Coefficient (1 a 10) -->
+                    <div class="form-group">
+                        <label>Coefficient * (1 a 10)</label>
+                        <input type="number" th:field="*{coefficient}"
+                               min="1" max="10" placeholder="Ex: 3">
+                        <span class="error-msg" th:if="${#fields.hasErrors('coefficient')}"
+                              th:errors="*{coefficient}"></span>
+                    </div>
+
+                    <!-- Description facultative -->
+                    <div class="form-group" style="grid-column: 1 / -1">
+                        <label>Description (facultatif)</label>
+                        <textarea th:field="*{description}" rows="3"
+                                  placeholder="Description du programme ou contenu..."></textarea>
+                    </div>
+
+                    <!-- Selecteur de professeur - menu deroulant -->
+                    <div class="form-group">
+                        <label>Professeur assigne</label>
+                        <select th:field="*{professeurId}">
+                            <option value="">-- Aucun professeur --</option>
+                            <!--
+                                th:each : boucle sur tous les professeurs disponibles
+                                th:value : envoie l'ID du professeur
+                                th:text  : affiche le nom complet
+                            -->
+                            <option th:each="p : ${professeurs}"
+                                    th:value="${p.id}"
+                                    th:text="${p.prenom + ' ' + p.nom + ' (' + p.specialite + ')'}">
+                            </option>
+                        </select>
+                    </div>
+                </div>
+
+                <div class="form-actions">
+                    <button type="submit" class="btn btn-success">
+                        <span th:if="${matiere.id == null}">Creer la Matiere</span>
+                        <span th:if="${matiere.id != null}">Enregistrer les modifications</span>
+                    </button>
+                    <a href="/admin/matieres" class="btn btn-secondary">Annuler</a>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>
+</body>
+</html>

@@ -1,0 +1,89 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <title>Mes Notes</title>
+    <link rel="stylesheet" th:href="@{/css/style.css}">
+</head>
+<body>
+<nav class="navbar">
+    <a class="navbar-brand" href="/etudiant/dashboard">&#127979; Espace Etudiant</a>
+    <div class="navbar-links">
+        <a href="/etudiant/dashboard">Dashboard</a>
+        <a href="/etudiant/notes">Mes Notes</a>
+        <a href="/etudiant/bulletin">Mon Bulletin</a>
+        <a href="/etudiant/moyenne">Ma Moyenne</a>
+        <form th:action="@{/logout}" method="post" style="margin:0">
+            <button type="submit" class="btn btn-secondary btn-sm">Deconnexion</button>
+        </form>
+    </div>
+</nav>
+<div class="main-container">
+    <div class="page-header">
+        <div class="page-title">
+            Mes Notes
+            <small>Toutes mes notes par matiere</small>
+        </div>
+    </div>
+
+    <!--
+        notesParMatiere est un Map<String, List<NoteDTO>>
+        Pour chaque entree : cle = nom de la matiere, valeur = liste de notes
+    -->
+    <div th:each="entry : ${notesParMatiere}" class="card">
+        <div class="card-header">
+            <span th:text="${entry.key}"></span>
+            <!-- Affichage de la moyenne de la matiere -->
+            <span th:with="moy=${moyennesParMatiere[entry.key]}"
+                  class="badge"
+                  style="background:rgba(255,255,255,0.25);color:white"
+                  th:text="'Moy: ' + ${#numbers.formatDecimal(moy, 1, 2)} + '/20'">
+            </span>
+        </div>
+        <div class="card-body">
+            <div class="table-container">
+                <table>
+                    <thead>
+                        <tr>
+                            <th>Type d'evaluation</th>
+                            <th>Note</th>
+                            <th>Date</th>
+                            <th>Commentaire</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <tr th:each="note : ${entry.value}">
+                            <td><span class="badge badge-info" th:text="${note.typeEvaluation}"></span></td>
+                            <td>
+                                <span class="badge"
+                                      th:classappend="${note.valeur >= 14 ? 'badge-success' :
+                                                       (note.valeur >= 10 ? 'badge-warning' : 'badge-danger')}"
+                                      th:text="${note.valeur} + ' /20'"></span>
+                            </td>
+                            <td th:text="${note.dateEvaluation}"></td>
+                            <td th:text="${note.commentaire != null ? note.commentaire : '-'}"
+                                style="font-style:italic;color:#888"></td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+            <!-- Ligne de resume de la moyenne pour cette matiere -->
+            <div th:with="moy=${moyennesParMatiere[entry.key]}"
+                 style="text-align:right;margin-top:0.8rem;padding-top:0.8rem;border-top:1px solid #f0f0f0">
+                <strong>Moyenne : </strong>
+                <span class="badge"
+                      th:classappend="${moy >= 14 ? 'badge-success' :
+                                       (moy >= 10 ? 'badge-warning' : 'badge-danger')}"
+                      th:text="${#numbers.formatDecimal(moy, 1, 2)} + ' /20'"></span>
+            </div>
+        </div>
+    </div>
+
+    <div th:if="${#maps.isEmpty(notesParMatiere)}" class="card">
+        <div class="card-body" style="text-align:center;padding:3rem;color:#aaa">
+            Aucune note disponible pour le moment.
+        </div>
+    </div>
+</div>
+</body>
+</html>

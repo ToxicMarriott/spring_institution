@@ -1,0 +1,83 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <title>Gestion des Etudiants</title>
+    <link rel="stylesheet" th:href="@{/css/style.css}">
+</head>
+<body>
+<nav class="navbar">
+    <a class="navbar-brand" href="/admin/dashboard">&#127979; Gestion Academique</a>
+    <div class="navbar-links">
+        <a href="/admin/dashboard">Dashboard</a>
+        <a href="/admin/professeurs">Professeurs</a>
+        <a href="/admin/etudiants">Etudiants</a>
+        <a href="/admin/matieres">Matieres</a>
+        <form th:action="@{/logout}" method="post" style="margin:0">
+            <button type="submit" class="btn btn-secondary btn-sm">Deconnexion</button>
+        </form>
+    </div>
+</nav>
+<div class="main-container">
+    <div th:if="${successMsg}" class="alert alert-success" th:text="${successMsg}"></div>
+    <div th:if="${errorMsg}" class="alert alert-danger" th:text="${errorMsg}"></div>
+
+    <div class="page-header">
+        <div class="page-title">
+            Etudiants
+            <small>Gestion de tous les etudiants</small>
+        </div>
+        <a href="/admin/etudiants/nouveau" class="btn btn-success">+ Nouvel Etudiant</a>
+    </div>
+
+    <div class="card">
+        <div class="card-header">
+            Liste des Etudiants
+            <span class="badge" style="background:rgba(255,255,255,0.2);color:white"
+                  th:text="${#lists.size(etudiants)} + ' etudiant(s)'"></span>
+        </div>
+        <div class="card-body">
+            <div class="table-container">
+                <table>
+                    <thead>
+                        <tr>
+                            <th>#</th>
+                            <th>Nom Complet</th>
+                            <th>Matricule</th>
+                            <th>Classe</th>
+                            <th>Email</th>
+                            <th>Username</th>
+                            <th>Actions</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <tr th:each="e, stat : ${etudiants}">
+                            <td th:text="${stat.count}"></td>
+                            <td><strong th:text="${e.prenom + ' ' + e.nom}"></strong></td>
+                            <td><span class="badge badge-primary" th:text="${e.matricule}"></span></td>
+                            <td th:text="${e.classe}"></td>
+                            <td th:text="${e.email}"></td>
+                            <td><span class="badge badge-info" th:text="${e.username}"></span></td>
+                            <td style="display:flex;gap:6px;flex-wrap:wrap">
+                                <a th:href="@{/admin/etudiants/modifier/{id}(id=${e.id})}"
+                                   class="btn btn-warning btn-sm">Modifier</a>
+                                <form th:action="@{/admin/etudiants/supprimer/{id}(id=${e.id})}"
+                                      method="post" style="margin:0"
+                                      onsubmit="return confirm('Supprimer cet etudiant et toutes ses notes ?')">
+                                    <button type="submit" class="btn btn-danger btn-sm">Supprimer</button>
+                                </form>
+                            </td>
+                        </tr>
+                        <tr th:if="${#lists.isEmpty(etudiants)}">
+                            <td colspan="7" style="text-align:center;color:#aaa;padding:2rem">
+                                Aucun etudiant enregistre.
+                            </td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+</div>
+</body>
+</html>
